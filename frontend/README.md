@@ -1,75 +1,36 @@
-# React + TypeScript + Vite
+# RMMBR-ME Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript frontend for RMMBR-ME, built with Vite. See the [root README](../README.md) for the project overview and development setup, and [`docs/adr`](../docs/adr) for design decisions.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requires Node 26.13.1 (pinned in [`.nvmrc`](.nvmrc)) and npm. From this folder:
 
-## React Compiler
+- Install dependencies: `npm install`
+- Run the dev server: `npm run dev`. It serves at `http://localhost:5173/`.
+- Run the tests once: `npm test`
+- Lint: `npm run lint`
+- Type-check and build for production: `npm run build`
+- Serve the production build locally: `npm run preview`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Node version
 
-## Expanding the ESLint configuration
+The Node version is pinned exactly so local development and CI run the same build. The trade-off is that `.nvmrc` has to be bumped by hand when Node releases a patch.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Testing
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Tests use Vitest with jsdom as the browser-like environment. React Testing Library renders components and queries them the way a user sees them, and jest-dom adds DOM matchers such as `toBeInTheDocument`.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Tests and the setup file live in `src/tests/`.
+- `src/tests/setupTests.ts` runs before every test file. It registers the jest-dom matchers and unmounts rendered components after each test.
+- Vitest does not type-check or lint. `npm run build` covers types and `npm run lint` covers lint rules.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Why this configuration
 
-```
+- **Test config lives in `vite.config.ts`.** Vitest reuses the Vite config, so tests compile with the same plugins as the app and there is one config file to maintain.
+- **Globals are off.** Test files import `describe`, `it` and `expect` from `vitest`, so every name is traceable to an import. React Testing Library only registers its automatic cleanup when it finds global test functions, so `setupTests.ts` calls `cleanup()` itself.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Trade-offs
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- Each test file needs a few import lines that a globals-on setup would not.
+- Examples written for Jest often omit those imports, so they need adjusting when copied.
