@@ -68,6 +68,14 @@ Both jobs should pass before a change is merged. CI runs the same commands used 
 - **No database yet.** The backend tests don't need PostgreSQL. A database service will be added when the first test requires one.
 - **Pinned versions.** Java and Node versions are fixed, and actions are pinned to major version tags.
 
+### Branch protection
+
+`main` is protected by a branch protection rule:
+
+- Changes go through a pull request. Direct pushes to `main` are not the normal workflow.
+- The `Backend` and `Frontend` checks are required to pass before a pull request can be merged.
+- No approvals are required, because there is one contributor and GitHub does not allow approving your own pull request.
+- Administrator bypass is allowed. It exists as a safety valve for when CI itself is broken, not for skipping failing tests. If it is ever used, the cause is fixed in the next pull request.
 
 ## Project structure
 
