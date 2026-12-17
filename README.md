@@ -3,7 +3,7 @@
 Rolodex style app to help remember the names of acquaintances you meet day-to-day. Record who they are, what you talked about, and where you met.
 
 > **Status:** Early development. 
-> Planning is done and project setup is in progress.
+> The backend and frontend skeletons and CI are in place. Feature work has not started.
 
 
 ## Planned features
@@ -43,12 +43,30 @@ PostgreSQL runs in a Docker container, so nothing is installed on your machine.
 
 2. Start the container:
 
-   ```bash
-    docker run -d --name rmmbr-postgres --env-file rmmbr-postgres.env \
-      -p 127.0.0.1:5432:5432 -v rmmbr-pgdata:/var/lib/postgresql postgres:19
-   ```
+```bash
+   docker run -d --name rmmbr-postgres --env-file rmmbr-postgres.env \
+   -p 127.0.0.1:5432:5432 -v rmmbr-pgdata:/var/lib/postgresql postgres:19
+```
 
-Backend and frontend setup will be added once those projects exist.
+Backend and frontend run instructions are in [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md).
+
+## Continuous integration
+
+GitHub Actions runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every pull request targeting `main` and on every push to `main`. Two jobs run in parallel:
+
+- **Backend:** sets up JDK 21 (Temurin), then runs `./mvnw verify` in `backend/`. This compiles the code, runs the tests, and packages the jar.
+- **Frontend:** sets up Node from [`frontend/.nvmrc`](frontend/.nvmrc), then runs `npm ci`, `npm run lint`, `npm test`, and `npm run build` in `frontend/`.
+
+Both jobs should pass before a change is merged. CI runs the same commands used locally, so a failure can be reproduced on your machine.
+
+
+### Design notes
+
+- **Dependency caching.** Maven and npm downloads are cached, keyed on a hash of `backend/pom.xml` and `frontend/package-lock.json`. Caching only saves download time. Tests and builds always run.
+- **Least privilege.** The workflow token has read-only access to repository contents.
+- **One workflow file, no path filters.** Both jobs run on every change, which keeps required checks simple once branch protection is on.
+- **No database yet.** The backend tests don't need PostgreSQL. A database service will be added when the first test requires one.
+- **Pinned versions.** Java and Node versions are fixed, and actions are pinned to major version tags.
 
 
 ## Project structure
@@ -56,7 +74,7 @@ Backend and frontend setup will be added once those projects exist.
 - `backend/`: Spring Boot API
 - `frontend/`: React app
 - `docs/adr/`: architecture decision records explaining key design choices
-
+- `.github/workflows/`: CI workflow
 
 ## Documentation
 
@@ -66,3 +84,8 @@ Design decisions are recorded in [`docs/adr/`](docs/adr/).
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+
+
+
