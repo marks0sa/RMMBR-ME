@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend                 # with multiple run steps, using a default pathway makes more sense than typing out the working-directory multiple times.
+        working-directory: frontend                 # with multiple run steps, using a default pathway makes more sense.
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
