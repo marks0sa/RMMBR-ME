@@ -6,7 +6,7 @@ describe('App', () => {
     it('renders a heading', () => {
         render(<App />)
 
-        const heading = screen.getByRole('star')
+        const heading = screen.getByRole('heading')
         expect(heading).toBeInTheDocument()
     })
 })
