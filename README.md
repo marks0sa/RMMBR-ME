@@ -1,6 +1,8 @@
 # RMMBR-ME
 
 Rolodex style app to help remember the names of acquaintances you meet day-to-day. Record who they are, what you talked about, and where you met.
+ 
+ **Live demo (frontend skeleton):** https://rmmbr.marksosa.dev
 
 > **Status:** Early development. 
 > The backend and frontend skeletons and CI are in place. Feature work has not started.
